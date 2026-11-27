@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Build settings and game references: ../Mod.props. Output: bin/Admin Kit/ -->
+  <PropertyGroup>
+    <AssemblyName>AdminKit</AssemblyName>
+    <ModFolder>Admin Kit</ModFolder>
+  </PropertyGroup>
+  <Import Project="../Mod.props" />
+</Project>

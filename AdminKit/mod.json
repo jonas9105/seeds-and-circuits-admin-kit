@@ -1,0 +1,8 @@
+{
+    "id": "official.adminkit",
+    "name": "Admin Kit",
+    "version": "0.1.0",
+    "author": "Seeds & Circuits",
+    "side": "both",
+    "description": "Ranks for servers. Make ranks, choose what each may do, and give players a rank. Every mod that asks the game for permissions follows them. Open source, MIT."
+}
