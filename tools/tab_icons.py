@@ -103,6 +103,19 @@ ICONS = {
         "WWWW.GLGE..",
         "WWWW..GE...",
     ]),
+    # the copy button (not a tab): two overlapping sheets, the back one shaded
+    "Copy": (PEOPLE, [
+        "MMMMMMD....",
+        "MMMMMMD....",
+        "MMD........",
+        "MMD.WWWWWWW",
+        "MMD.WBBBBBW",
+        "MMD.WWWWWWW",
+        "DDD.WBBBBBW",
+        "....WWWWWWW",
+        "....WBBBWWW",
+        "....WWWWWWW",
+    ]),
 }
 
 

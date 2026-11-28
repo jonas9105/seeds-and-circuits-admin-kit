@@ -176,16 +176,22 @@ namespace AdminKit
                 {
                     // Nothing to pick: the name and rank, with Kick / Ban when allowed.
                     ModUIButtonRow row = page.ButtonRow($"{label}  <color=#8e8b7c>{rank?.name}</color>", null, null);
+                    OnlinePlayer shown = p;
+                    UnityEngine.UI.Button first = null;
                     if (canAct)
-                        AddKickBan(row, p);
+                        first = AddKickBan(row, p);
+                    AddCopyButton(row, shown.id, first);
                     continue;
                 }
-                // The rank dropdown, with Kick and Ban beside it in the row's control (the field narrows for them).
+                // The rank dropdown, with Copy ID, Kick and Ban beside it in the row's control (the field narrows for them).
                 OnlinePlayer player = p;
                 ModUIDropdown pick = page.Dropdown(label, ranks, Array.IndexOf(ranks, rank?.name), i => Ask("setRank", player.id, ranks[i], player.name));
-                if (!canAct || pick.field == null)
+                if (pick.field == null)
                     continue;
                 Transform control = pick.field.transform.parent;
+                CopyButton(ModUI.Button(control, "", () => CopyId(player.id)), pick.field);
+                if (!canAct)
+                    continue;
                 if (_state.mayKick)
                     Small(ModUI.ConfirmButton(control, "Kick", () => Ask("kick", player.id)), pick.field);
                 if (_state.mayBan)
@@ -200,9 +206,58 @@ namespace AdminKit
             foreach (Member m in away.OrderBy(m => m.name, StringComparer.OrdinalIgnoreCase))
             {
                 Member member = m;
-                page.Dropdown(Coloured(_state.book.Find(m.rank), m.name), ranks, Array.IndexOf(ranks, _state.book.Find(m.rank)?.name ?? _state.book.defaultRank),
+                ModUIDropdown pick = page.Dropdown(Coloured(_state.book.Find(m.rank), m.name), ranks, Array.IndexOf(ranks, _state.book.Find(m.rank)?.name ?? _state.book.defaultRank),
                     i => Ask("setRank", member.id, ranks[i], member.name));
+                if (pick.field != null)
+                    CopyButton(ModUI.Button(pick.field.transform.parent, "", () => CopyId(member.id)), pick.field);
             }
+        }
+
+        Texture2D _copyIcon;
+
+        /// <summary>A square button with the copy icon (tooltip "Copy ID"), as tall as <paramref name="field"/> when given.</summary>
+        void CopyButton(UnityEngine.UI.Button button, Component field)
+        {
+            if (_copyIcon == null)
+                _copyIcon = LoadTexture("Icons/Copy.png");
+            var rect = (RectTransform)button.transform;
+            float height = field != null ? ((RectTransform)field.transform).sizeDelta.y : rect.sizeDelta.y;
+            if (height <= 0f)
+                height = 44f;
+            if (!button.TryGetComponent(out UnityEngine.UI.LayoutElement e))
+                e = button.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
+            e.minWidth = e.preferredWidth = height + 8f;
+            e.flexibleWidth = 0f;
+            if (field != null)
+            {
+                e.minHeight = e.preferredHeight = height;
+                e.flexibleHeight = 0f;
+                rect.sizeDelta = new Vector2(height + 8f, height);
+            }
+            foreach (TMPro.TMP_Text text in button.GetComponentsInChildren<TMPro.TMP_Text>(true))
+                text.gameObject.SetActive(false);
+            if (_copyIcon != null)
+            {
+                _copyIcon.filterMode = FilterMode.Point;
+                var go = new GameObject("Icon", typeof(RectTransform), typeof(CanvasRenderer), typeof(UnityEngine.UI.RawImage));
+                go.layer = button.gameObject.layer;
+                var r = (RectTransform)go.transform;
+                r.SetParent(button.transform, false);
+                r.anchorMin = r.anchorMax = r.pivot = new Vector2(0.5f, 0.5f);
+                r.sizeDelta = new Vector2(32f, 32f);
+                var image = go.GetComponent<UnityEngine.UI.RawImage>();
+                image.texture = _copyIcon;
+                image.raycastTarget = false;
+            }
+            var tip = button.gameObject.AddComponent<SeedsAndCircuits.Inventory.UI.ButtonTooltip>();
+            tip.title = "Copy ID";
+        }
+
+        /// <summary>Puts a player id on the clipboard (for server.json's admins, bans and the console).</summary>
+        static void CopyId(string id)
+        {
+            GUIUtility.systemCopyBuffer = id ?? "";
+            ModUI.Message("Admin", "Player ID copied");
         }
 
         /// <summary>A narrow button beside a row's field, as tall as the field.</summary>
@@ -221,12 +276,27 @@ namespace AdminKit
             rect.sizeDelta = new Vector2(rect.sizeDelta.x, height);
         }
 
-        void AddKickBan(ModUIButtonRow row, OnlinePlayer p)
+        /// <summary>Kick and Ban buttons on the row; returns the first one made (null when none).</summary>
+        UnityEngine.UI.Button AddKickBan(ModUIButtonRow row, OnlinePlayer p)
         {
+            UnityEngine.UI.Button first = null;
             if (_state.mayKick)
-                row.AddButton("Kick", () => Ask("kick", p.id), confirm: true);
+                first = row.AddButton("Kick", () => Ask("kick", p.id), confirm: true);
             if (_state.mayBan)
-                row.AddButton("Ban", () => Ask("ban", p.id), confirm: true);
+            {
+                UnityEngine.UI.Button ban = row.AddButton("Ban", () => Ask("ban", p.id), confirm: true);
+                first ??= ban;
+            }
+            return first;
+        }
+
+        /// <summary>The copy button on a button row, placed before <paramref name="before"/> (the row's first other button).</summary>
+        void AddCopyButton(ModUIButtonRow row, string id, UnityEngine.UI.Button before)
+        {
+            UnityEngine.UI.Button copy = row.AddButton("", () => CopyId(id));
+            CopyButton(copy, null);
+            if (before != null)
+                copy.transform.SetSiblingIndex(before.transform.GetSiblingIndex());
         }
 
         void BuildRanks(ModUIBox page)
@@ -373,10 +443,10 @@ namespace AdminKit
                 string name = string.IsNullOrEmpty(b.name) ? b.id : b.name;
                 string label = $"{name}  <color=#8e8b7c>{since}{(string.IsNullOrEmpty(b.reason) ? "" : "  " + b.reason)}</color>";
                 BannedPlayer ban = b;
-                if (_state.mayUnban)
-                    page.ButtonRow(label, "Unban", () => Ask("unban", ban.id));
-                else
-                    page.Text(label);
+                ModUIButtonRow row = page.ButtonRow(label, null, null);
+                // The row's other buttons are copies of its first: the plain one first, the copy button made after it.
+                UnityEngine.UI.Button unban = _state.mayUnban ? row.AddButton("Unban", () => Ask("unban", ban.id)) : null;
+                AddCopyButton(row, ban.id, unban);
             }
         }
 
@@ -397,10 +467,9 @@ namespace AdminKit
             {
                 OnlinePlayer listed = w;
                 string name = string.IsNullOrEmpty(w.name) ? w.id : w.name;
-                if (_state.mayWhitelist)
-                    page.ButtonRow(name, "Remove", () => Ask("whitelistRemove", listed.id));
-                else
-                    page.Text(name);
+                ModUIButtonRow row = page.ButtonRow(name, null, null);
+                UnityEngine.UI.Button remove = _state.mayWhitelist ? row.AddButton("Remove", () => Ask("whitelistRemove", listed.id)) : null;
+                AddCopyButton(row, listed.id, remove);
             }
         }
     }

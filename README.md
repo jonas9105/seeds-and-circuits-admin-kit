@@ -12,7 +12,7 @@ window has four tabs down its left edge.
 
 | Tab | Shows |
 | --- | --- |
-| Players | Who is online and their rank. Pick a rank, kick or ban. Players with a rank who are away are listed under them |
+| Players | Who is online and their rank. Pick a rank, kick or ban, or copy a player's ID. Players with a rank who are away are listed under them |
 | Ranks | Pick a rank to change what it inherits, its colour and whether it is the default rank. Allow, deny or inherit each permission (search by name or command). Make and delete ranks |
 | Bans | Ban by name or player id with a reason. Unban |
 | Whitelist | Turn it on or off, add and remove players |
