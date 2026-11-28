@@ -5,4 +5,8 @@
     <ModFolder>Admin Kit</ModFolder>
   </PropertyGroup>
   <Import Project="../Mod.props" />
+  <ItemGroup>
+    <!-- The admin window's tab icons (tools/tab_icons.py draws them). -->
+    <None Include="Icons/*.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

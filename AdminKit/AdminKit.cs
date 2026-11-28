@@ -33,6 +33,9 @@ namespace AdminKit
         public override void OnLoad()
         {
             s_Instance = this;
+            AddPermission(MenuPermission, "Open the admin window");
+            RegisterServerMessages();
+            SetUpWindow();
             // Client: the server tells us what our rank allows.
             OnMessage(PermsMessage, m =>
             {
@@ -43,6 +46,7 @@ namespace AdminKit
 
         public override void OnUnload()
         {
+            ServerAccessList.Changed -= AccessChanged;
             Permissions.ClearProvider(Info.Id);
             s_Instance = null;
         }
@@ -59,20 +63,35 @@ namespace AdminKit
 
         public override void OnWorldUnloaded()
         {
+            CloseWindow();
             _serving = false;
             _sent.Clear();
+            _watchers.Clear();
             Permissions.ClearProvider(Info.Id);
             if (!IsServer)
                 Permissions.SetLocal(null);
         }
 
-        public override void OnPlayerLeft(ulong clientId) => _sent.Remove(clientId);
+        public override void OnPlayerJoined(ulong clientId) => _statePending = true;
+
+        public override void OnPlayerLeft(ulong clientId)
+        {
+            _sent.Remove(clientId);
+            _watchers.Remove(clientId);
+            _statePending = true;
+        }
+
+        public override void OnCloseScreen() => CloseWindow();
 
         bool? Answer(string playerId, string permission) => _book?.Answer(playerId, permission);
 
         public override void OnUpdate()
         {
-            if (!_serving || Time.unscaledTime < _nextSync)
+            UpdateWindow();
+            if (!_serving)
+                return;
+            UpdateWatchers();
+            if (Time.unscaledTime < _nextSync)
                 return;
             _nextSync = Time.unscaledTime + SyncEvery;
             SyncClients();
@@ -164,6 +183,7 @@ namespace AdminKit
             Save(_book);
             Permissions.NotifyChanged();
             _nextSync = 0f;
+            _statePending = true;
         }
     }
 }

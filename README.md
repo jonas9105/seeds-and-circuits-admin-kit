@@ -3,8 +3,23 @@
 An official, open-source mod for **Seeds & Circuits** servers. Make ranks, choose what each rank may do, and give
 players a rank. Every mod that asks the game for permissions follows the ranks, so one Admin Kit covers them all.
 
-Status 0.1. The ranks and the `/rank` command work. The visual menu, ban list window, invisibility and spawn
-protection come next.
+Status 0.2. Ranks, the `/rank` command and the admin window. Invisibility and spawn protection come next.
+
+## The admin window
+
+Press **F7** (rebindable in Settings, Controls) or type `/admin`. It needs `adminkit.menu` (admins have it). The
+window has four tabs down its left edge.
+
+| Tab | Shows |
+| --- | --- |
+| Players | Who is online and their rank. Pick a rank, kick or ban. Players with a rank who are away are listed under them |
+| Ranks | Pick a rank to change what it inherits, its colour and whether it is the default rank. Allow, deny or inherit each permission (search by name or command). Make and delete ranks |
+| Bans | Ban by name or player id with a reason. Unban |
+| Whitelist | Turn it on or off, add and remove players |
+
+The window only offers what your rank may do. It shows what the server sends and asks the server for every change,
+and the server checks your rank each time (the same permissions as the chat commands, like `command.rank` and
+`command.ban`).
 
 ## How it works
 
@@ -15,7 +30,7 @@ host and players given console access with `op`). The Admin Kit answers instead,
 - A player has one rank. Players without one have the default rank.
 - A rank can build on another and gets everything that one allows, unless it says otherwise.
 - `name` allows, `-name` denies, `group.*` covers everything under `group`, `*` covers everything.
-- The closest match wins (an exact name over `group.*` over `*`). A rank's own entries win over the rank it builds on.
+- The closest match wins (an exact name over `group.*` over `*`). A rank's own entries win over the rank it inherits.
 - The host can always do everything.
 
 New servers start with three ranks. **default** (nothing extra), **moderator** (`/kick`, `/ban`, `/unban`) and
@@ -35,14 +50,14 @@ Type them in chat with `/`, or in the console. They need `command.rank` (admins 
 | `rank info <rank>` | What a rank allows and who has it |
 | `rank set <player> <rank>` | Gives a player a rank |
 | `rank who <player>` | Shows a player's rank |
-| `rank create <rank> [builds on]` | Makes a rank |
+| `rank create <rank> [inherits]` | Makes a rank |
 | `rank delete <rank>` | Deletes a rank (its players get the default rank) |
 | `rank allow <rank> <permission>` | Lets a rank do something |
 | `rank deny <rank> <permission>` | Stops a rank doing something |
 | `rank unset <rank> <permission>` | Removes what a rank said about a permission |
-| `rank parent <rank> <rank or none>` | Sets the rank it builds on |
+| `rank parent <rank> <rank or none>` | Sets the rank it inherits |
 | `rank colour <rank> <#hex>` | Sets the rank's colour |
-| `rank default <rank>` | Picks the rank of everyone without one |
+| `rank default <rank>` | Picks the default rank (everyone without one has it) |
 | `rank perms [filter]` | Lists the permissions the game and mods know |
 
 Anyone who can change ranks can give themselves any rank, so only give `command.rank` to people you trust.

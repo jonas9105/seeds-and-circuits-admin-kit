@@ -3,14 +3,14 @@ using System.Collections.Generic;
 
 namespace AdminKit
 {
-    /// <summary>A rank: a name, who it builds on, and what it allows or denies.</summary>
+    /// <summary>A rank: a name, what it inherits, and what it allows or denies.</summary>
     [Serializable]
     public sealed class Rank
     {
         public string name;
         /// <summary>Hex colour for names in lists and chat.</summary>
         public string colour = "#e8e4d4";
-        /// <summary>The rank this one builds on (it has everything the parent has unless it says otherwise), or null.</summary>
+        /// <summary>The rank this one inherits (it has everything the parent has unless it says otherwise), or null.</summary>
         public string parent;
         /// <summary>Permission names. <c>build.*</c> covers everything under build, <c>*</c> everything, <c>-name</c> denies.</summary>
         public List<string> permissions = new List<string>();
@@ -77,7 +77,7 @@ namespace AdminKit
         }
 
         /// <summary>
-        /// True / false when the player's rank (or a rank it builds on) says, null when none of them mention it. The
+        /// True / false when the player's rank (or a rank it inherits) says, null when none of them mention it. The
         /// player's own rank wins over its parents; within a rank the closest match wins (an exact name over
         /// <c>a.*</c> over <c>*</c>), and a denial over a grant that matches as closely.
         /// </summary>

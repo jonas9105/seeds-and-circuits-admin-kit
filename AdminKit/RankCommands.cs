@@ -35,8 +35,8 @@ namespace AdminKit
                     foreach (Rank r in book.ranks)
                     {
                         int members = book.members.Count(m => string.Equals(m.rank, r.name, StringComparison.OrdinalIgnoreCase));
-                        string tags = (string.Equals(r.name, book.defaultRank, StringComparison.OrdinalIgnoreCase) ? " (everyone else)" : "") +
-                                      (string.IsNullOrEmpty(r.parent) ? "" : $", builds on {r.parent}");
+                        string tags = (string.Equals(r.name, book.defaultRank, StringComparison.OrdinalIgnoreCase) ? " (default)" : "") +
+                                      (string.IsNullOrEmpty(r.parent) ? "" : $", inherits {r.parent}");
                         args.Print($"<color={r.colour}>{r.name}</color>  {members} players{tags}");
                     }
                     return;
@@ -45,7 +45,7 @@ namespace AdminKit
                     Rank r = NeedRank(args, book, 1);
                     if (r == null)
                         return;
-                    args.Print($"<color={r.colour}>{r.name}</color>" + (string.IsNullOrEmpty(r.parent) ? "" : $", builds on {r.parent}"));
+                    args.Print($"<color={r.colour}>{r.name}</color>" + (string.IsNullOrEmpty(r.parent) ? "" : $", inherits {r.parent}"));
                     args.Print(r.permissions.Count == 0 ? "Nothing of its own." : string.Join("  ", r.permissions));
                     string names = string.Join(", ", book.members.Where(m => string.Equals(m.rank, r.name, StringComparison.OrdinalIgnoreCase)).Select(m => m.name));
                     if (names.Length > 0)
@@ -156,14 +156,14 @@ namespace AdminKit
                         {
                             if (up == r)
                             {
-                                args.Error($"{parent.name} already builds on {r.name}.");
+                                args.Error($"{parent.name} already inherits {r.name}.");
                                 return;
                             }
                         }
                         r.parent = parent.name;
                     }
                     kit.Changed();
-                    args.Print(r.parent == null ? $"{r.name} builds on nothing." : $"{r.name} builds on {r.parent}.");
+                    args.Print(r.parent == null ? $"{r.name} inherits nothing." : $"{r.name} inherits {r.parent}.");
                     return;
                 }
                 case "colour":
