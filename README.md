@@ -3,12 +3,13 @@
 An official, open-source mod for **Seeds & Circuits** servers. Make ranks, choose what each rank may do, and give
 players a rank. Every mod that asks the game for permissions follows the ranks, so one Admin Kit covers them all.
 
-Status 0.2. Ranks, the `/rank` command and the admin window. Invisibility and spawn protection come next.
+Status 0.3. Ranks, the `/rank` command, the admin window, and a server spawn with protection round it. Invisibility
+comes next.
 
 ## The admin window
 
 Press **F7** (rebindable in Settings, Controls) or type `/admin`. It needs `adminkit.menu` (admins have it). The
-window has four tabs down its left edge.
+window has five tabs down its left edge.
 
 | Tab | Shows |
 | --- | --- |
@@ -16,10 +17,35 @@ window has four tabs down its left edge.
 | Ranks | Pick a rank to change what it inherits, its colour and whether it is the default rank. Allow, deny or inherit each permission (search by name or command). Make and delete ranks |
 | Bans | Ban by name or player id with a reason. Unban |
 | Whitelist | Turn it on or off, add and remove players |
+| Spawn | Set the spawn where you stand or clear it. Pick how far round it is protected, and whether that stops building and fighting. Choose whether players without a bed respawn there |
 
 The window only offers what your rank may do. It shows what the server sends and asks the server for every change,
 and the server checks your rank each time (the same permissions as the chat commands, like `command.rank` and
 `command.ban`).
+
+## The spawn
+
+Stand where new players should come in and type `/setspawn` (or press Set Here on the Spawn tab). Players new to the
+world appear there, facing the way you faced. Players the world has seen come back where they left. Each world has
+its own spawn, saved with it.
+
+The land within the protected distance of the spawn (32 m unless you pick another, at any height) is protected.
+
+- **No building.** Only players with `adminkit.spawn.build` (admins have it) build, break, dig and open chests there.
+  Doors, gates and stations stay open to everyone.
+- **No fighting.** A player's hit does nothing while they or their target stand inside. It only matters on servers
+  with Friendly Fire on. Animals, falls and the rest still hurt.
+- **Respawn here without a bed.** Off unless you turn it on. Without it, dying with no bed costs the game's usual
+  walk back.
+
+`/spawn` takes a player to the spawn. It needs `command.spawn`, which only admins have until you allow it for a rank.
+
+| Command | Does | Needs |
+| --- | --- | --- |
+| `setspawn` | Sets the spawn where you stand | `command.setspawn` |
+| `setspawn <metres>` | The same, and sets the protected distance (0 for none) | `command.setspawn` |
+| `setspawn clear` | Removes the spawn | `command.setspawn` |
+| `spawn` | Takes you to the spawn | `command.spawn` |
 
 ## How it works
 
@@ -86,6 +112,9 @@ line or in a `local.props` (copy `local.props.example`).
 ```
 dotnet build AdminKit -c Release -p:GameManaged="C:/Games/Seeds & Circuits/Seeds & Circuits_Data/Managed"
 ```
+
+The game runs on .NET 10 since 0.5.0-snapshot.11, so the build needs the .NET 10 SDK. Unity 7 brings one, at
+`<Unity>/Editor/Data/DotNetSdk/dotnet.exe`.
 
 The mod is built into `AdminKit/bin/Admin Kit/`. Copy that folder into the game's Mods folder. The mod is "both"
 sided. Players joining a server that runs it get it from the server.

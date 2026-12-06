@@ -13,7 +13,10 @@ namespace AdminKit
     // shows what the server sends and asks the server for every change; the server checks the asker may.
     public sealed partial class AdminKit
     {
-        const int PlayersTab = 0, RanksTab = 1, BansTab = 2, WhitelistTab = 3;
+        const int PlayersTab = 0, RanksTab = 1, BansTab = 2, WhitelistTab = 3, SpawnTab = 4;
+
+        // How far round the spawn is protected (m); /setspawn takes any distance.
+        static readonly float[] Radii = { 0f, 16f, 32f, 64f, 128f, 256f };
 
         // A rank's colour is picked from these (a colour set with /rank colour shows as its hex).
         static readonly (string name, string hex)[] Colours =
@@ -120,6 +123,7 @@ namespace AdminKit
                 _window.AddTab("Ranks", LoadTexture("Icons/Ranks.png")),
                 _window.AddTab("Bans", LoadTexture("Icons/Bans.png")),
                 _window.AddTab("Whitelist", LoadTexture("Icons/Whitelist.png")),
+                _window.AddTab("Spawn", LoadTexture("Icons/Spawn.png")),
             };
             _window.Hidden += () =>
             {
@@ -150,6 +154,7 @@ namespace AdminKit
             BuildRanks(_pages[RanksTab]);
             BuildBans(_pages[BansTab]);
             BuildWhitelist(_pages[WhitelistTab]);
+            BuildSpawn(_pages[SpawnTab]);
         }
 
         string[] RankNames => _state.book.ranks.Select(r => r.name).ToArray();
@@ -471,6 +476,43 @@ namespace AdminKit
                 UnityEngine.UI.Button remove = _state.mayWhitelist ? row.AddButton("Remove", () => Ask("whitelistRemove", listed.id)) : null;
                 AddCopyButton(row, listed.id, remove);
             }
+        }
+
+        void BuildSpawn(ModUIBox page)
+        {
+            SpawnSettings spawn = _state.spawn ?? new SpawnSettings();
+            page.Header("Spawn");
+            string where = spawn.set ? Place(spawn) : "<color=#8e8b7c>Not set</color>";
+            if (!_state.maySpawn)
+            {
+                page.ButtonRow(where, null, null);
+                return;
+            }
+            // Where new players come in: set it where you stand.
+            ModUIButtonRow row = page.ButtonRow(where, "Set Here", () => Ask("spawnSet"));
+            if (!spawn.set)
+                return;
+            row.AddButton("Clear", () => Ask("spawnClear"), confirm: true);
+            page.Toggle("Respawn here without a bed", spawn.respawn, on => Ask("spawnOption", "respawn", on ? "on" : "off"));
+
+            page.Space();
+            page.Header("Protection");
+            // A distance set with /setspawn that isn't one of the choices shows as itself.
+            List<float> radii = Radii.ToList();
+            int picked = radii.FindIndex(r => Mathf.Approximately(r, spawn.radius));
+            if (picked < 0)
+            {
+                radii.Add(spawn.radius);
+                radii.Sort();
+                picked = radii.IndexOf(spawn.radius);
+            }
+            string[] names = radii.Select(r => r <= 0f ? "Off" : $"{r:0} m").ToArray();
+            page.Choice("Distance", names, picked, i =>
+                Ask("spawnRadius", radii[i].ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            if (spawn.radius <= 0f)
+                return;
+            page.Toggle("No building", spawn.protect, on => Ask("spawnOption", "protect", on ? "on" : "off"));
+            page.Toggle("No fighting", spawn.noPvp, on => Ask("spawnOption", "noPvp", on ? "on" : "off"));
         }
     }
 }

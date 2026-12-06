@@ -9,10 +9,16 @@
     Pass it on the command line, or put it in local.props next to this file (git ignores that file):
 
       dotnet build AdminKit -c Release -p:GameManaged="C:/Games/Seeds & Circuits/Seeds & Circuits_Data/Managed"
+
+    The game runs on .NET 10 since 0.5.0-snapshot.11 (Unity 7), and its DLLs are built for it, so the mod is too.
+    That needs the .NET 10 SDK. Unity 7 brings one: "<Unity>/Editor/Data/DotNetSdk/dotnet.exe".
   -->
   <Import Project="local.props" Condition="Exists('$(MSBuildThisFileDirectory)local.props')" />
   <PropertyGroup>
-    <TargetFramework>netstandard2.1</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDynamicLoading>false</EnableDynamicLoading>
+    <GenerateRuntimeConfigurationFiles>false</GenerateRuntimeConfigurationFiles>
     <LangVersion>9</LangVersion>
     <Nullable>disable</Nullable>
     <OutputPath>bin/$(ModFolder)/</OutputPath>

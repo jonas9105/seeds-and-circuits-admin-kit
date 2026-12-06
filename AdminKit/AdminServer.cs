@@ -105,6 +105,8 @@ namespace AdminKit
                 mayBan = Permissions.Has(asker, Permissions.Command("ban")),
                 mayUnban = Permissions.Has(asker, Permissions.Command("unban")),
                 mayWhitelist = Permissions.Has(asker, Permissions.Command("whitelist")),
+                maySpawn = Permissions.Has(asker, Permissions.Command("setspawn")),
+                spawn = _spawn,
                 book = _book,
                 whitelistOn = ServerAccessList.WhitelistOn,
             };
@@ -316,6 +318,50 @@ namespace AdminKit
                         return "You may not change the whitelist.";
                     ServerAccessList.RemoveFromWhitelist(r.a);
                     return null;
+                case "spawnSet":
+                {
+                    if (!May("setspawn"))
+                        return "You may not change the spawn.";
+                    PlayerSpawn me = Online(asker);
+                    if (me == null)
+                        return null;
+                    SetSpawnAt(me);
+                    return null;
+                }
+                case "spawnClear":
+                    if (!May("setspawn"))
+                        return "You may not change the spawn.";
+                    _spawn.set = false;
+                    SpawnChanged();
+                    return null;
+                case "spawnRadius":
+                {
+                    if (!May("setspawn"))
+                        return "You may not change the spawn.";
+                    if (!float.TryParse(r.a, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float radius) ||
+                        float.IsNaN(radius))
+                        return null;
+                    _spawn.radius = Mathf.Clamp(radius, 0f, MaxSpawnRadius);
+                    SpawnChanged();
+                    return null;
+                }
+                case "spawnOption":
+                {
+                    // a = "protect", "noPvp" or "respawn", b = "on" or "off".
+                    if (!May("setspawn"))
+                        return "You may not change the spawn.";
+                    bool on = r.b == "on";
+                    if (r.a == "protect")
+                        _spawn.protect = on;
+                    else if (r.a == "noPvp")
+                        _spawn.noPvp = on;
+                    else if (r.a == "respawn")
+                        _spawn.respawn = on;
+                    else
+                        return null;
+                    SpawnChanged();
+                    return null;
+                }
                 default:
                     return null;
             }

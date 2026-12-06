@@ -49,6 +49,8 @@ EMBER = {"L": "#ffb873", "M": "#f08a3c", "D": "#b85c24"}
 BANNED = dict(PEOPLE, L=RED["L"], R=RED["M"], E=RED["D"])
 # A sheet of paper plus a green check: paper shades, greens as L / G / E.
 LIST = dict(PEOPLE, L=GREEN["L"], G=GREEN["M"], E=GREEN["D"])
+# An ember banner on a cream pole, on green ground (the greens as G / E).
+SPAWN = dict(EMBER, G=GREEN["M"], E=GREEN["D"])
 
 ICONS = {
     # three people, the middle one in front and lit, one behind each side
@@ -102,6 +104,19 @@ ICONS = {
         "WBBB.L.LGE.",
         "WWWW.GLGE..",
         "WWWW..GE...",
+    ]),
+    # a banner on a pole, planted on a green mound: the spawn
+    "Spawn": (SPAWN, [
+        "..WLLLLL..",
+        "..WLLMMMM.",
+        "..WLMMMMMD",
+        "..WMMMMDD.",
+        "..WMMDD...",
+        "..W.......",
+        "..W.......",
+        "..W.......",
+        ".GGGGGGE..",
+        "GGGGGGEEE.",
     ]),
     # the copy button (not a tab): two overlapping sheets, the back one shaded
     "Copy": (PEOPLE, [

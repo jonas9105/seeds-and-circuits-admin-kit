@@ -1,9 +1,9 @@
 {
     "id": "official.adminkit",
     "name": "Admin Kit",
-    "version": "0.2.1",
+    "version": "0.3.0",
     "author": "Seeds & Circuits",
     "side": "both",
-    "dependencies": ["game >= 0.5.0-snapshot.10"],
-    "description": "Ranks for servers. Make ranks, choose what each may do, give players a rank, and manage bans and the whitelist from an admin window. Every mod that asks the game for permissions follows them. Open source, MIT."
+    "dependencies": ["game >= 0.5.0-snapshot.11"],
+    "description": "Ranks for servers. Make ranks, choose what each may do, give players a rank, and manage bans, the whitelist and a protected spawn from an admin window. Every mod that asks the game for permissions follows them. Open source, MIT."
 }

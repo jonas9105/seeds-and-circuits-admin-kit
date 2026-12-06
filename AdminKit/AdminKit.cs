@@ -11,7 +11,7 @@ using UnityEngine;
 namespace AdminKit
 {
     /// <summary>
-    /// Ranks for servers. The server keeps the ranks (ModData/official.adminkit/ranks.json, shared by every world it
+    /// Ranks and the spawn for servers. The server keeps the ranks (ModData/official.adminkit/ranks.json, shared by every world it
     /// hosts) and answers the game's permission checks with them, so every mod that asks
     /// <see cref="Permissions.Has"/> follows the ranks. Each player is told what they have, so chat help and Tab
     /// completion offer the commands their rank gives them.
@@ -36,6 +36,7 @@ namespace AdminKit
             AddPermission(MenuPermission, "Open the admin window");
             RegisterServerMessages();
             SetUpWindow();
+            SetUpSpawn();
             // Client: the server tells us what our rank allows.
             OnMessage(PermsMessage, m =>
             {
@@ -59,6 +60,7 @@ namespace AdminKit
             _sent.Clear();
             _serving = true;
             SetPermissionsProvider(Answer);
+            LoadSpawn();
         }
 
         public override void OnWorldUnloaded()
@@ -67,12 +69,19 @@ namespace AdminKit
             _serving = false;
             _sent.Clear();
             _watchers.Clear();
+            _spawn = new SpawnSettings();
             Permissions.ClearProvider(Info.Id);
             if (!IsServer)
                 Permissions.SetLocal(null);
         }
 
-        public override void OnPlayerJoined(ulong clientId) => _statePending = true;
+        public override void OnPlayerJoined(ulong clientId)
+        {
+            _statePending = true;
+            // Their machine refuses building and fighting at the spawn with the server's own answer.
+            if (_serving)
+                SendToClient(clientId, SpawnMessage, Json.ToJson(_spawn));
+        }
 
         public override void OnPlayerLeft(ulong clientId)
         {

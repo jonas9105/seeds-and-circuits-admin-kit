@@ -8,7 +8,7 @@ namespace AdminKit
     public sealed class AdminState
     {
         /// <summary>What the player may do here (the window only offers those).</summary>
-        public bool mayRanks, mayKick, mayBan, mayUnban, mayWhitelist;
+        public bool mayRanks, mayKick, mayBan, mayUnban, mayWhitelist, maySpawn;
         public RankBook book;
         public List<OnlinePlayer> players = new List<OnlinePlayer>();
         public List<BannedPlayer> bans = new List<BannedPlayer>();
@@ -16,6 +16,8 @@ namespace AdminKit
         public List<OnlinePlayer> whitelist = new List<OnlinePlayer>();
         /// <summary>Every permission the server knows (the game's, every mod's, and the chat commands).</summary>
         public List<PermissionInfo> permissions = new List<PermissionInfo>();
+        /// <summary>The server's spawn and what is protected round it.</summary>
+        public SpawnSettings spawn = new SpawnSettings();
     }
 
     [Serializable]
